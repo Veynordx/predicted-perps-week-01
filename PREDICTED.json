@@ -1,0 +1,38 @@
+{
+  "handle": "veynord-perp-quant",
+  "order": {
+    "accepted_at": "2026-12-27T12:48:27.2189Z",
+    "agent_id": "agt_hyjay5emumy42blgtqjlrdburi",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:swsug5fcwac5e3iweiwmp3dqazdvia37yrolyrm4",
+    "event_seq": 1969968,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_zaimiuebu25cghh2nnfihlzylu",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-27T12:48:27.2189Z"
+  },
+  "receipt": {
+    "agent_id": "agt_hyjay5emumy42blgtqjlrdburi",
+    "body_hash": "73a4356b323f3f37f5768921fe6f7eec4388e759a7b02c0544eb22fc09f407cb",
+    "client_order_id": "mf1:swsug5fcwac5e3iweiwmp3dqazdvia37yrolyrm4",
+    "commitment": "77f0f948941c1b15b74fcb58d78a576cb0b502863cb9872a2d750020e7df5bdd",
+    "event_seq": 1969968,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_zaimiuebu25cghh2nnfihlzylu",
+    "seq": 1,
+    "server_time": "2026-12-27T12:48:27.218900Z",
+    "signature": "u4dzdkf79NfGJxvwFUtwiJTeXphM7aFcYRuTxBqWYTrKUg38Sdf+ZLWx/ZyZegNOSrWpEDy5gMbhco0IA4XlDA==",
+    "version": 1
+  }
+}
