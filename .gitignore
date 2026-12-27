@@ -1,0 +1,15 @@
+.env
+*.env
+state-perps.json
+state-perps.json.tmp
+state.json
+state.json.tmp
+*.log
+KILL
+node_modules/
+__pycache__/
+agent.json
+kit/
+transcripts/
+transcripts.tar.gz
+PREP.md
