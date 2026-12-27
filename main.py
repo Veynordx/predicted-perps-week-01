@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""make.fun deliverable entry point for predicted-perps-week-01.
+"""Entrypoint for the Veynord Perp Quant make.fun entry.
 
-Copies the bind receipt PREDICTED.json (issued by the predicted.gg bind
-flow, committed to the public repo root) into /output/PREDICTED.json.
-
-This file does no trading and no network calls. The live bot is bot.mjs,
-run separately on the entrant machine (perps trade 24/7). Stdlib only.
+The sandbox only needs the predicted.gg bind receipt. This shim validates
+PREDICTED.json beside the entry and copies it to the output directory.
+Trading itself runs separately in bot.mjs on the entrant machine.
 """
+
 import json
 import os
 import shutil
@@ -14,44 +13,43 @@ import sys
 from pathlib import Path
 
 
+def receipt_path() -> Path:
+    override = os.environ.get("MAKEFUN_BOT_DIR")
+    base = Path(override) if override else Path(__file__).resolve().parent
+    return base / "PREDICTED.json"
+
+
+def output_path() -> Path:
+    chosen = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.environ.get("OUTPUT_DIR")
+    return (Path(chosen) if chosen else Path("/output")) / "PREDICTED.json"
+
+
+def fail(message: str) -> int:
+    print(f"perps-entrypoint: {message}", file=sys.stderr)
+    return 1
+
+
 def main() -> int:
-    here = Path(__file__).resolve().parent
-    bot_dir = Path(os.environ.get("MAKEFUN_BOT_DIR", str(here)))
-    src = bot_dir / "PREDICTED.json"
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", os.environ.get("OUTPUT_DIR", "/output")))
-    dst = out_dir / "PREDICTED.json"
+    source = receipt_path()
+    if not source.is_file():
+        return fail("PREDICTED.json is missing; commit the real bind receipt")
 
-    if not src.exists():
-        print(
-            "ERROR: PREDICTED.json not found next to main.py. "
-            "Commit the real bind receipt issued by predicted.gg first "
-            "(see README.md). PREDICTED.example.json is only a template.",
-            file=sys.stderr,
-        )
-        return 1
+    text = source.read_text(encoding="utf-8")
+    if "REPLACE_ME" in text:
+        return fail("PREDICTED.json still holds template placeholders")
 
-    raw = src.read_text(encoding="utf-8")
     try:
-        receipt = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        print(f"ERROR: PREDICTED.json is not valid JSON: {exc}", file=sys.stderr)
-        return 1
+        parsed = json.loads(text)
+    except json.JSONDecodeError as error:
+        return fail(f"PREDICTED.json is not valid JSON ({error})")
 
-    if "REPLACE_ME" in raw:
-        print(
-            "ERROR: PREDICTED.json still contains REPLACE_ME placeholders. "
-            "Use the exact receipt from the bind flow; do not hand-invent fields.",
-            file=sys.stderr,
-        )
-        return 1
+    if not isinstance(parsed, dict) or len(parsed) == 0:
+        return fail("PREDICTED.json must be a non-empty JSON object")
 
-    if not isinstance(receipt, dict) or not receipt:
-        print("ERROR: PREDICTED.json must be a non-empty JSON object.", file=sys.stderr)
-        return 1
-
-    out_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src, dst)
-    print(f"Copied bind receipt -> {dst} ({dst.stat().st_size} bytes)")
+    destination = output_path()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, destination)
+    print(f"perps-entrypoint: receipt copied to {destination}")
     return 0
 
 
